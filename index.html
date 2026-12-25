@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link class="app" rel="manifest" href="manifest.webmanifest">
+<link class="app" rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الرحلة">
+<title>قائمة الرحلة البرية</title>
+<style>
+:root{color-scheme:light dark;--bg:#ecd9b8;--card:#fbf3e3;--ink:#35220f;--soft:#6d5236;--line:#dcc49b;--main:#7a4a1f;--on:#fff8ea;--sky:#e9a35c;--sun:#fff0c4;--d1:#c98a4b;--d2:#a9672f;--tent:#5b3214;--hint:#f3d9a4}
+@media(prefers-color-scheme:dark){:root{--bg:#1d150e;--card:#2b2017;--ink:#f6e8d0;--soft:#c8ae8b;--line:#4a3828;--main:#dc9a55;--on:#2a1707;--sky:#2a2a46;--sun:#f4ead0;--d1:#5a3d26;--d2:#3c2817;--tent:#c67f3f;--hint:#4d3719}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,"Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,Arial,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button,.btn{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:6px 14px;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.pri{background:var(--main);color:var(--on);border-color:var(--main);font-weight:700}
+.danger{color:#b3261e;border-color:currentColor}
+@media(prefers-color-scheme:dark){.danger{color:#ff9d92}}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+[hidden],html:not(.js) .js-only{display:none!important}
+header{background:var(--sky)}
+header svg{display:block;width:100%;height:150px}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+h1{margin:14px 0 2px;font-size:clamp(28px,7vw,42px);line-height:1.25;overflow-wrap:anywhere}
+h2{font-size:21px;margin:0 0 12px}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+.count{display:flex;justify-content:space-between;font-weight:700}
+.bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden;margin:4px 0 0}
+.bar i{display:block;height:100%;background:var(--main);border-radius:9px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tools button{flex:1 1 auto}
+[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;align-items:start;margin:16px 0}
+details{background:var(--card);border-radius:18px;padding:6px 14px 10px}
+summary{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;font-size:18px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary b{flex:1;overflow-wrap:anywhere}
+summary small{color:var(--soft);font-size:15px;white-space:nowrap}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;border-top:1px solid var(--line)}
+li label{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 0;cursor:pointer}
+li input{width:24px;height:24px;flex:none;accent-color:var(--main);margin:0}
+li span{overflow-wrap:anywhere}
+li em{font-style:normal;color:var(--soft);font-size:15px}
+li mark{background:var(--hint);color:var(--ink);border-radius:8px;padding:1px 8px;font-size:13px;margin-inline-start:6px;white-space:nowrap}
+li.done span{text-decoration:line-through;color:var(--soft)}
+li button{border:0;background:none;padding:0;width:44px;color:var(--soft);flex:none}
+.foot{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.foot button:first-child{flex:1}
+.left li.done,.left details.full{display:none}
+.note{background:var(--card);border-radius:18px;padding:14px 16px;margin:0 0 14px}
+.note p{margin:4px 0}
+#alldone{font-weight:700;font-size:20px;text-align:center}
+.extra{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:100px}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(440px,calc(100vw - 24px));max-height:88vh;overflow:auto;padding:20px}
+dialog::backdrop{background:#000a}
+dialog label.f{display:block;margin-bottom:12px;font-weight:600}
+.f input,.f select{display:block;width:100%;min-height:46px;margin-top:4px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.row>*{flex:1 1 auto}
+.icons{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:12px}.icons button{font-size:22px;padding:0}
+#toast{position:fixed;inset-inline:16px;bottom:18px;margin:auto;max-width:440px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:5}
+#toast button{background:none;color:inherit;border-color:currentColor}
+</style>
+</head>
+<body>
+<header><svg viewBox="0 0 1200 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="700" cy="52" r="26" fill="var(--sun)"/>
+<path d="M0 105Q250 45 520 95T1200 70V150H0Z" fill="var(--d1)"/>
+<path d="M530 126L595 58L660 126Z" fill="var(--tent)"/><path d="M580 126L595 74L612 126Z" fill="var(--sun)"/>
+<path d="M0 130Q300 105 640 124T1200 112V150H0Z" fill="var(--d2)"/></svg></header>
+<div class="wrap">
+<h1 id="title"></h1>
+<noscript><p>هذه نسخة للعرض. التعديل يحتاج فتح الملف في متصفح مثل كروم.</p></noscript>
+<p id="nosave" class="note" hidden>هذا المتصفح لا يحفظ التعديلات. قبل ما تقفل الصفحة، اضغط «مشاركة» ثم «إرسال الصفحة كملف» واحتفظ بالنسخة.</p>
+</div>
+<div class="top"><div class="wrap">
+<div class="count"><span id="cnt"></span><span id="rem"></span></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="tools js-only">
+<button id="bLeft" aria-pressed="false">الناقص فقط</button><button id="bCat">+ تصنيف</button><button id="bShare" class="pri">مشاركة</button>
+</div></div></div>
+<div class="wrap">
+<main id="list"></main>
+<p id="alldone" class="note" hidden>✅ كل الأغراض جاهزة. رحلة سعيدة!</p>
+<section class="note"><p><b>⚠️ السلامة:</b> لا تدخل المنقل أو أي جمر أو دفاية غاز داخل الخيمة. أول أكسيد الكربون خطر وما له ريحة.</p>
+<p><b>💧 الماء:</b> احسب تقريباً ٤ إلى ٥ لتر للشخص في اليوم للشرب والطبخ، وزود احتياط.</p></section>
+<p id="offline" class="note" role="status" hidden>✅ القائمة محفوظة في جهازك وتفتح بدون نت.</p>
+<div class="extra js-only"><button id="bNew">رحلة جديدة (شيل العلامات)</button><button id="bName">اسم الرحلة</button><button id="bKeep">اعتماد كل المقترحات</button><button id="bDrop">حذف كل المقترحات</button></div>
+</div>
+
+<dialog id="dItem"><form><h2 id="iHead"></h2>
+<label class="f">الغرض<input id="iName" required maxlength="80" autocomplete="off"></label>
+<label class="f">الكمية (اختياري)<input id="iQty" maxlength="30" autocomplete="off" placeholder="مثال: ٢ كيس"></label>
+<label class="f">التصنيف<select id="iCat"></select></label>
+<div class="row"><button class="pri" id="iSave"></button><button type="button" data-close>إغلاق</button><button type="button" class="danger" id="iDel">حذف</button></div></form></dialog>
+
+<dialog id="dCat"><form><h2 id="cHead"></h2>
+<label class="f">اسم التصنيف<input id="cName" required maxlength="50" autocomplete="off"></label>
+<label class="f">الأيقونة<input id="cIcon" maxlength="8" autocomplete="off"></label>
+<div class="icons" id="icons"></div>
+<div class="row" id="cMove"><button type="button" id="cUp">▲ قدّمه</button><button type="button" id="cDown">▼ أخّره</button></div>
+<div class="row"><button class="pri">حفظ</button><button type="button" data-close>إغلاق</button><button type="button" class="danger" id="cDel">حذف التصنيف وأغراضه</button></div></form></dialog>
+
+<dialog id="dName"><form><h2>اسم الرحلة</h2><label class="f">الاسم<input id="nName" required maxlength="60" autocomplete="off"></label>
+<div class="row"><button class="pri">حفظ</button><button type="button" data-close>إغلاق</button></div></form></dialog>
+
+<dialog id="dShare"><h2>مشاركة القائمة</h2>
+<label class="f">وش ترسل في النص؟<select id="sWhat"><option value="all">القائمة كاملة</option><option value="left">الناقص فقط</option></select></label>
+<div class="row"><a class="btn pri" id="sWa" target="_blank" rel="noopener">إرسال كنص بالواتساب</a></div>
+<div class="row"><button id="sFile">إرسال الصفحة كملف</button><button id="sCopy">نسخ النص</button></div>
+<p id="sMsg" role="status"></p><div class="row"><button data-close>إغلاق</button></div></dialog>
+<div id="toast" role="status" hidden><span id="tMsg"></span><button id="tUndo">تراجع</button></div>
+
+<script id="data" type="application/json">{"rev":"main","title":"قائمة الرحلة البرية","cats":[{"id":"c0","icon":"⛺","name":"الخيمة والجلسة","items":[{"id":"i0","n":"الخيمة","q":""},{"id":"i1","n":"الفرشتين","q":""},{"id":"i2","n":"الروق","q":""},{"id":"i3","n":"المطرقة","q":""},{"id":"i4","n":"أوتاد الخيمة","q":""},{"id":"i5","n":"ماطور الهواء","q":""}]},{"id":"c1","icon":"☕","name":"العزبة والتأكد من محتوياتها","items":[{"id":"i6","n":"العزبة","q":""},{"id":"i7","n":"برادي الشاي","q":""},{"id":"i8","n":"الشاهي","q":""},{"id":"i9","n":"القهوة","q":""},{"id":"i10","n":"البكرج حق القهوة","q":""},{"id":"i11","n":"الولاعة","q":""},{"id":"i12","n":"القدر الضاغط","q":""},{"id":"i13","n":"القدر الثاني","q":""},{"id":"i14","n":"السكاكين","q":""},{"id":"i15","n":"الملاعق","q":""},{"id":"i16","n":"كاسات الشاهي","q":""},{"id":"i17","n":"فناجيل القهوة","q":""},{"id":"i18","n":"بكرج الحليب","q":""},{"id":"i19","n":"الحليب","q":""},{"id":"i20","n":"الزنجبيل","q":""},{"id":"i21","n":"العسل","q":""},{"id":"i22","n":"السكر","q":""},{"id":"i23","n":"صحن للرز","q":""},{"id":"i24","n":"صحون للسلطة","q":""}]},{"id":"c2","icon":"🍚","name":"الأكل ومستلزمات الطبخ","items":[{"id":"i25","n":"الرز","q":""},{"id":"i26","n":"اللحم","q":""},{"id":"i27","n":"البصل","q":""},{"id":"i28","n":"الزيت","q":""},{"id":"i29","n":"الفلفل","q":""},{"id":"i30","n":"سلطة الفلفل الحار","q":""},{"id":"i31","n":"سلطة خضراء","q":""},{"id":"i32","n":"ملح وبهارات","q":"","s":1},{"id":"i33","n":"خبز","q":"","s":1},{"id":"i34","n":"تمر","q":"","s":1},{"id":"i35","n":"بيض للفطور","q":"","s":1},{"id":"i36","n":"ثلاجة وثلج","q":"","s":1}]},{"id":"c3","icon":"🔪","name":"أدوات الطبخ","items":[{"id":"i37","n":"لوح تقطيع","q":"","s":1},{"id":"i38","n":"ملقاط","q":"","s":1},{"id":"i39","n":"فتاحة علب","q":"","s":1},{"id":"i40","n":"قفازات للحرارة","q":"","s":1},{"id":"i41","n":"سفرة","q":"","s":1}]},{"id":"c4","icon":"🔥","name":"الحطب والغاز","items":[{"id":"i42","n":"الحطب","q":"٢ كيس جديد"},{"id":"i43","n":"المنقل","q":""},{"id":"i44","n":"الذراية حقت الغاز","q":""},{"id":"i45","n":"الغاز","q":""},{"id":"i46","n":"أسطوانة الغاز","q":""}]},{"id":"c5","icon":"💡","name":"الماء والإنارة","items":[{"id":"i47","n":"جركل الماء","q":""},{"id":"i48","n":"كرتون ماء للشرب","q":""},{"id":"i49","n":"اللمبة السنارة الأولى","q":""},{"id":"i50","n":"اللمبة السنارة الثانية","q":""},{"id":"i51","n":"قاعدة اللمبة","q":""}]},{"id":"c6","icon":"🧹","name":"النظافة","items":[{"id":"i52","n":"أكياس النفايات","q":""},{"id":"i53","n":"المناديل","q":""},{"id":"i54","n":"صابون","q":"","s":1},{"id":"i55","n":"إسفنجة","q":"","s":1},{"id":"i56","n":"معقم","q":"","s":1},{"id":"i57","n":"مناديل مبللة","q":"","s":1}]},{"id":"c7","icon":"🩹","name":"السلامة","items":[{"id":"i58","n":"شنطة إسعافات","q":"","s":1},{"id":"i59","n":"طفاية حريق","q":"","s":1},{"id":"i60","n":"أدوية شخصية","q":"","s":1},{"id":"i61","n":"كشاف راس","q":"","s":1}]},{"id":"c8","icon":"🚙","name":"السيارة","items":[{"id":"i62","n":"استبنة وعفريتة","q":"","s":1},{"id":"i63","n":"منفاخ ومقياس هواء","q":"","s":1},{"id":"i64","n":"حبل سحب","q":"","s":1},{"id":"i65","n":"صاج أو سجاد للرمل","q":"","s":1},{"id":"i66","n":"اشتراك بطارية","q":"","s":1},{"id":"i67","n":"شبل","q":"","s":1},{"id":"i68","n":"بنزين كافي","q":"","s":1}]},{"id":"c9","icon":"🛏️","name":"النوم والملابس","items":[{"id":"i69","n":"أكياس نوم أو بطانيات","q":"","s":1},{"id":"i70","n":"مخدات","q":"","s":1},{"id":"i71","n":"فروة أو جاكيت","q":"","s":1},{"id":"i72","n":"ملابس احتياط","q":"","s":1}]},{"id":"c10","icon":"📱","name":"أغراض شخصية","items":[{"id":"i73","n":"باوربانك وشواحن","q":"","s":1},{"id":"i74","n":"خرائط بدون نت","q":"","s":1},{"id":"i75","n":"سجادة صلاة","q":"","s":1},{"id":"i76","n":"الهوية والرخصة","q":"","s":1}]}]}</script>
+<script>
+{
+const $=i=>document.getElementById(i), root=document.documentElement;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=n=>n.toLocaleString('ar-EG');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+// data: {rev,title,cats:[{id,icon,name,shut,items:[{id,n,q,ok,s}]}]}   s = suggested
+const embedded=JSON.parse($('data').textContent);
+const KEY='trip-list:'+embedded.rev;   // every shared copy has its own rev, so copies never overwrite each other
+let S=embedded, undo=null, timer, cur=null;
+const lsave=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));$('nosave').hidden=true}catch(e){$('nosave').hidden=false}};
+try{const t=localStorage.getItem(KEY);if(t)S=JSON.parse(t)}catch(e){}
+
+function render(){
+  const f=document.activeElement?.id;
+  const all=S.cats.flatMap(c=>c.items), ok=all.filter(i=>i.ok).length;
+  $('title').textContent=S.title; document.title=S.title;
+  $('cnt').textContent=`جاهز ${num(ok)} من ${num(all.length)}`;
+  $('rem').textContent=all.length-ok?`باقي ${num(all.length-ok)}`:'';
+  $('fill').style.width=(all.length?ok/all.length*100:0)+'%';
+  $('alldone').hidden=!all.length||ok<all.length;
+  $('bKeep').hidden=$('bDrop').hidden=!all.some(i=>i.s);
+  $('list').innerHTML=S.cats.map(c=>{const d=c.items.filter(i=>i.ok).length,n=c.items.length;
+    return `<details data-c="${esc(c.id)}" class="${n&&d===n?'full':''}"${c.shut?'':' open'}><summary><span>${esc(c.icon)}</span><b>${esc(c.name)}</b><small>${num(d)} من ${num(n)}</small></summary>
+<div class="bar"><i style="width:${n?d/n*100:0}%"></i></div><ul>${c.items.map(i=>`<li data-i="${esc(i.id)}" class="${i.ok?'done':''}"><label><input type="checkbox" id="k${esc(i.id)}"${i.ok?' checked':''}><span>${esc(i.n)}${i.q?` <em>(${esc(i.q)})</em>`:''}${i.s?' <mark>مقترح</mark>':''}</span></label><button class="js-only" id="e${esc(i.id)}" data-a="edit" aria-label="تعديل ${esc(i.n)}">✎</button>${i.s?`<button class="js-only" data-a="del" aria-label="حذف ${esc(i.n)}">✕</button>`:''}</li>`).join('')}</ul>
+<div class="foot js-only"><button data-a="add" id="a${esc(c.id)}">+ أضف غرض</button><button data-a="cat" id="g${esc(c.id)}">تعديل التصنيف</button></div></details>`}).join('');
+  if(f)$(f)?.focus({preventScroll:true});
+}
+function change(fn,msg){const before=JSON.stringify(S);fn();lsave();render();if(msg)toast(msg,before);else $('toast').hidden=true}
+function toast(m,before){undo=before;$('tMsg').textContent=m;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)}
+$('tUndo').onclick=()=>{S=JSON.parse(undo);lsave();render();$('toast').hidden=true};
+const cat=id=>S.cats.find(c=>c.id===id), home=id=>S.cats.find(c=>c.items.some(i=>i.id===id));
+const del=id=>{const c=home(id),i=c.items.find(i=>i.id===id);change(()=>c.items=c.items.filter(x=>x!==i),`انحذف: ${i.n}`)};
+
+$('list').addEventListener('change',e=>{const id=e.target.closest('li')?.dataset.i;if(id)change(()=>{home(id).items.find(i=>i.id===id).ok=e.target.checked})});
+$('list').addEventListener('toggle',e=>{const c=cat(e.target.dataset.c);if(c&&!!c.shut===e.target.open){c.shut=!e.target.open;lsave()}},true);
+$('list').addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;
+  const c=a.closest('details').dataset.c,i=a.closest('li')?.dataset.i;
+  ({edit:()=>openItem(c,i),del:()=>del(i),add:()=>openItem(c),cat:()=>openCat(c)})[a.dataset.a]()});
+
+function openItem(c,id){cur=id||null;const i=id&&cat(c).items.find(x=>x.id===id);
+  $('iHead').textContent=i?'تعديل الغرض':'إضافة غرض';$('iSave').textContent=i?'حفظ':'إضافة';$('iDel').hidden=!i;
+  $('iName').value=i?i.n:'';$('iQty').value=i?i.q||'':'';
+  $('iCat').innerHTML=S.cats.map(x=>`<option value="${esc(x.id)}">${esc(x.icon+' '+x.name)}</option>`).join('');$('iCat').value=c;
+  $('dItem').showModal();if(!i)$('iName').focus()}
+$('dItem').querySelector('form').onsubmit=e=>{e.preventDefault();const n=$('iName').value.trim(),q=$('iQty').value.trim(),to=cat($('iCat').value);if(!n)return;
+  if(cur){change(()=>{const from=home(cur),i=from.items.find(x=>x.id===cur);i.n=n;i.q=q;delete i.s;if(from!==to){from.items=from.items.filter(x=>x!==i);to.items.push(i)}});$('dItem').close()}
+  else{change(()=>to.items.push({id:uid(),n,q}));$('iHead').textContent=`انضاف: ${n}. أضف غيره`;$('iName').value=$('iQty').value='';$('iName').focus()}};
+$('iDel').onclick=()=>{$('dItem').close();del(cur)};
+
+$('icons').innerHTML=['⛺','☕','🍚','🔥','💡','🧹','🩹','🚙','🛏️','📱','🔪','🎣','🎮','👶','🐪','🧊','🔧','📦'].map(x=>`<button type="button">${x}</button>`).join('');
+$('icons').onclick=e=>{if(e.target.matches('button'))$('cIcon').value=e.target.textContent};
+function openCat(id){cur=id||null;const c=id&&cat(id);$('cHead').textContent=c?'تعديل التصنيف':'تصنيف جديد';$('cName').value=c?c.name:'';$('cIcon').value=c?c.icon:'📦';
+  $('cDel').hidden=$('cMove').hidden=!c;$('dCat').showModal();if(!c)$('cName').focus()}
+$('dCat').querySelector('form').onsubmit=e=>{e.preventDefault();const name=$('cName').value.trim(),icon=$('cIcon').value.trim()||'📦';if(!name)return;const id=cur||uid();
+  change(()=>cur?Object.assign(cat(cur),{name,icon}):S.cats.push({id,name,icon,items:[]}));$('dCat').close();
+  if(!cur){if(root.classList.contains('left'))$('bLeft').click();document.querySelector(`[data-c="${id}"]`).scrollIntoView({block:'center'})}};
+const move=d=>{const a=S.cats.findIndex(c=>c.id===cur),b=a+d;if(b<0||b>=S.cats.length)return;change(()=>{[S.cats[a],S.cats[b]]=[S.cats[b],S.cats[a]]})};
+$('cUp').onclick=()=>move(-1);$('cDown').onclick=()=>move(1);
+$('cDel').onclick=()=>{$('dCat').close();const c=cat(cur);change(()=>S.cats=S.cats.filter(x=>x!==c),`انحذف تصنيف: ${c.name}`)};
+
+$('bCat').onclick=()=>openCat();
+$('bLeft').onclick=()=>$('bLeft').setAttribute('aria-pressed',root.classList.toggle('left'));
+$('bNew').onclick=()=>change(()=>S.cats.forEach(c=>c.items.forEach(i=>i.ok=false)),'انشالت كل العلامات');
+$('bKeep').onclick=()=>change(()=>S.cats.forEach(c=>c.items.forEach(i=>delete i.s)),'صارت المقترحات ضمن قائمتك');
+$('bDrop').onclick=()=>change(()=>{S.cats.forEach(c=>{c.had=c.items.length;c.items=c.items.filter(i=>!i.s)});S.cats=S.cats.filter(c=>c.items.length||!c.had);S.cats.forEach(c=>delete c.had)},'انحذفت كل المقترحات');
+$('bName').onclick=()=>{$('nName').value=S.title;$('dName').showModal()};
+$('dName').querySelector('form').onsubmit=e=>{e.preventDefault();const t=$('nName').value.trim();if(t)change(()=>S.title=t);$('dName').close()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+
+function text(){const left=$('sWhat').value==='left';
+  const parts=S.cats.map(c=>{const it=c.items.filter(i=>!left||!i.ok);return it.length?`${c.icon} *${c.name}*\n`+it.map(i=>`${i.ok?'✅':'☐'} ${i.n}${i.q?` (${i.q})`:''}`).join('\n'):''}).filter(Boolean);
+  return `🏕️ *${S.title}*${left?' - الناقص':''}\n\n`+(parts.join('\n\n')||'✅ كل الأغراض جاهزة')}
+const link=()=>{$('sWa').href='https://wa.me/?text='+encodeURIComponent(text())};
+$('sWhat').onchange=link;
+$('bShare').onclick=()=>{$('sMsg').textContent='';link();$('dShare').showModal()};
+$('sCopy').onclick=async()=>{const t=text();let ok=true;try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;$('dShare').append(a);a.select();ok=document.execCommand('copy');a.remove()}
+  $('sMsg').textContent=ok?'انتسخ النص، الصقه في الواتساب.':'ما قدرنا ننسخ النص. استخدم زر الواتساب.'};
+// a full copy of this page holding the current list; readable even where scripts do not run
+function buildFile(){const d=root.cloneNode(true),q=s=>d.querySelector(s);d.classList.remove('js','left');q('#bLeft').setAttribute('aria-pressed','false');
+  d.querySelectorAll('dialog').forEach(x=>x.removeAttribute('open'));q('#toast').hidden=true;q('#nosave').hidden=true;q('#offline').hidden=true;d.querySelectorAll('.app').forEach(x=>x.remove());q('#sMsg').textContent='';q('#sWa').removeAttribute('href');
+  d.querySelectorAll('details').forEach(x=>x.setAttribute('open',''));
+  q('#data').textContent=JSON.stringify({...S,rev:uid(),cats:S.cats.map(c=>({...c,shut:false}))}).replace(/</g,'\\u003c');
+  return '<!DOCTYPE html>\n'+d.outerHTML}
+$('sFile').onclick=async()=>{const file=new File([buildFile()],'trip-list.html',{type:'text/html'});
+  try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:S.title});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  $('sMsg').textContent='تم طلب تنزيل ملف trip-list.html. أرسله من الواتساب كمستند.'};
+window.buildFile=buildFile;
+if(location.protocol!=='file:'&&document.querySelector('link.app')&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.serviceWorker.ready.then(()=>$('offline').hidden=false)}
+root.classList.add('js');lsave();render();
+}
+</script>
+</body>
+</html>
